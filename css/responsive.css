@@ -1,0 +1,28 @@
+/* ==========================================================================
+   responsive.css — touch / small screens.
+   Lighter 3D (fewer far planes), smaller HUD, single-column dossiers.
+   ========================================================================== */
+@media (max-width:820px){
+  .stage,.stage:nth-of-type(even){justify-content:flex-start;padding:12vh 1rem 12vh 1rem}
+  .dossier{padding:1.2rem 1.1rem;margin-right:2.2rem}
+  .meta{grid-template-columns:1fr 1fr}
+  .hud{font-size:.95rem;gap:.8rem}
+  .hud-id{display:none}
+  #depth{right:.35rem}
+  #depth a{font-size:.95rem}
+  #depth a span{display:none}
+  .depth-readout{font-size:1.1rem}
+  #survlog{font-size:.95rem;left:.6rem;bottom:.6rem}
+  .plane.entity{width:52%;left:52%}
+  .plane.entity.bigfoot{width:46%;left:2%}
+  #world{perspective:700px}
+}
+@media (max-width:480px){
+  .meta{grid-template-columns:1fr}
+  .threat-picker label{display:flex}
+  .gate-actions .btn{width:100%}
+}
+/* coarse pointers: no hover, so the beam is wider and calmer */
+@media (pointer:coarse){
+  #beam{background:radial-gradient(circle at var(--mx) var(--my),transparent 0,rgba(5,6,5,.5) 20vmax,rgba(5,6,5,.9) 55vmax)}
+}

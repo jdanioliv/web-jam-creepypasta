@@ -1,0 +1,46 @@
+/* ==========================================================================
+   crt.css — analog surveillance look over everything:
+   scanlines, film grain, vignette, chromatic split, tearing, flicker.
+   ========================================================================== */
+.crt{position:fixed;inset:0;z-index:40;pointer-events:none}
+.crt i{position:absolute;inset:0}
+.crt .scan{background:repeating-linear-gradient(180deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);
+  animation:scanjitter 7s steps(1) infinite}
+.crt .grain{inset:-40%;opacity:.13;mix-blend-mode:overlay;background:url("../assets/img/grain.png") repeat;
+  animation:grain .7s steps(4) infinite}
+.crt .vignette{background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,.75) 100%)}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-5%,3%)}50%{transform:translate(4%,-4%)}75%{transform:translate(-3%,-2%)}100%{transform:translate(2%,5%)}}
+@keyframes scanjitter{0%,96%{transform:none}97%{transform:translateY(2px)}98%{transform:translateY(-1px)}}
+
+/* flashlight: darkness everywhere except around the pointer (flashlight.js drives --mx/--my) */
+#beam{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(circle at var(--mx) var(--my),transparent 0,rgba(5,6,5,.55) 14vmax,rgba(5,6,5,.94) 42vmax);
+  transition:opacity .3s}
+
+/* chromatic split for titles */
+.chroma{text-shadow:-2px 0 rgba(163,22,22,.85),2px 0 rgba(74,124,89,.85)}
+
+/* tearing: add .tear to <body> for ~300ms (arg.js / scenes.js) */
+body.tear #archive,body.tear #world{animation:tear .3s steps(3) 1}
+@keyframes tear{
+  0%{clip-path:inset(0 0 0 0);transform:translateX(0)}
+  33%{clip-path:inset(18% 0 52% 0);transform:translateX(-14px)}
+  66%{clip-path:inset(61% 0 9% 0);transform:translateX(18px)}
+  100%{clip-path:inset(0 0 0 0);transform:none}}
+
+/* invert flash for lightning (scenes.js adds .invert for ~100ms) */
+body.invert #world,body.invert #archive{filter:invert(1) contrast(1.4)}
+
+@keyframes flicker{0%,100%{opacity:1}7%{opacity:.4}9%{opacity:1}48%{opacity:.85}50%{opacity:.2}52%{opacity:1}}
+@keyframes blink{50%{opacity:0}}
+
+/* live photo treatments (SVG filters in index.html) */
+.fx-wonk{filter:url(#f-wonk)}
+.fx-nv{filter:url(#f-nightvision)}
+.fx-blood{filter:url(#f-bloodmoon)}
+.fx-chroma{filter:url(#f-chroma)}
+
+@media (prefers-reduced-motion:reduce){
+  .crt .grain,.crt .scan{animation:none}
+  .fx-wonk{filter:none}
+}

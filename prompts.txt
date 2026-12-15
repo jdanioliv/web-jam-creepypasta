@@ -1,0 +1,31 @@
+PROMPT LOG (required by the Web Jam rules)
+==========================================
+
+1. "Okay i want you to go on the internet and find me the impeccable web design skill and the ui ux library skills for this aplicaciones web class that we need to do. [...] creepypastas like slenderman, big foot, the loch ness monster, the visitors from no im not a human, skinwalkers, babayaga, chupacabra, frankenstein, krakens, and stuff like that, first lets enter a planning phase then we discuss what we will do"
+
+2. "the whole thing has to be a bit intimidating and i want the web to change with every scroll as we talk about different characters making the surroundings shift and change as we scroll for example going through a dark forest and making it really creepy"
+
+3. "Yes, build it"
+
+4. "i want the first instance to look very eerie like in no im not a human and from there having the theme constantly shift as we talk about the different monsters, going into a dark forest while theres a blood moon out, diving deep into the ocean having a kraken open its eye staring straight at us, etc."
+
+5. "no im not a human soundtrack since its open for everyone to use"
+   (Note: we could not confirm the soundtrack is free to reuse, so the page uses its own
+   synthesised ambient sound instead.)
+
+6. MASTER PROMPT — "THE DESCENT (El Descenso)". A long brief that starts:
+   "You are a Lead Creative Technologist and Horror Art Director. We are building
+   'THE DESCENT' (El Descenso) — an interactive, 3D-layered psychological horror web
+   experience [...] like a classified surveillance archive that is actively stalking the
+   user while warning them about the entities documented inside."
+   Sections: core aesthetic (No, I'm Not a Human palette, CRT, chiaroscuro), 2.5D/3D depth,
+   photorealistic altered media, stack (GSAP + ScrollTrigger, WebGL), coursework
+   requirements, "the website remembers you", flashlight mini-game, audio architecture,
+   scene-by-scene descent (00 Threshold -> 08 The Visitors), living-ARG upgrade, horror
+   tropes (uncanny stillness, thalassophobia, peripheral movement, fourth-wall intrusion,
+   fake safe zone), and a 3-phase workflow.
+   >>> TODO before submitting: paste the full text of the master prompt here from our guide doc.
+
+7. "Yes, scaffold it"
+
+8. "you can run multiple agents if you want"

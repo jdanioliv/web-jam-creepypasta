@@ -1,0 +1,17 @@
+CREDITS — fill in one row for every photo or sound you add
+===========================================================
+
+slot / file        | source URL | author | license
+-------------------|------------|--------|--------
+(example) tallman.jpg | https://unsplash.com/photos/... | Name | Unsplash License
+
+Already in the project
+- GSAP 3.15.1 + ScrollTrigger — GreenSock Standard License, https://gsap.com/standard-license
+- Fonts: IM Fell English, IM Fell English SC, VT323 — Google Fonts, SIL Open Font License
+- All current audio is synthesised live in the browser (Web Audio API). No sound files.
+
+License notes
+- Unsplash License / Pexels License: free to use and modify, credit appreciated.
+- Wikimedia Commons: check EACH file page. Public domain = free; CC-BY / CC-BY-SA = credit the author.
+- Pixabay Content License: free to use, no credit required.
+- Freesound: CC0 = free; CC-BY = you must credit the author here.

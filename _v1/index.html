@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Descent — Things That Shouldn't Exist</title>
+<meta name="description" content="A scroll-driven walk through the forest, the lake and the deep, past the creatures nobody should meet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#report">Skip to the report form</a>
+
+<!-- ===== The world: everything here reacts to scrolling ===== -->
+<div id="stage" aria-hidden="true">
+  <div id="sky"></div>
+  <div id="moon"></div>
+  <svg id="house" viewBox="0 0 700 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <rect x="0" y="262" width="700" height="38" fill="#000"/>
+    <polygon points="170,120 350,30 530,120" fill="#050505"/>
+    <rect x="190" y="118" width="320" height="150" fill="#070707" stroke="rgba(255,255,255,.1)"/>
+    <rect x="440" y="48" width="22" height="46" fill="#050505"/>
+    <rect x="224" y="150" width="86" height="64" class="lit"/>
+    <g class="visitor">
+      <ellipse cx="267" cy="178" rx="15" ry="19" fill="#d8d2c4"/>
+      <ellipse cx="262" cy="174" rx="2" ry="2.6" fill="#050505"/>
+      <ellipse cx="272" cy="174" rx="2" ry="2.6" fill="#050505"/>
+      <path d="M254 184 Q267 202 280 184" fill="none" stroke="#050505" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M244 214 Q267 190 290 214Z" fill="#050505"/>
+    </g>
+    <rect x="224" y="150" width="86" height="64" fill="none" stroke="#050505" stroke-width="5"/>
+    <line x1="267" y1="150" x2="267" y2="214" stroke="#050505" stroke-width="3"/>
+    <rect x="340" y="180" width="44" height="88" fill="#000"/>
+    <rect x="410" y="150" width="70" height="64" fill="#0a0a0a" stroke="rgba(255,255,255,.08)"/>
+    <rect x="80" y="236" width="4" height="32" fill="#050505"/><circle cx="82" cy="232" r="6" fill="#e8d9a0" class="lamp"/>
+  </svg>
+  <svg id="forest" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <filter id="moonblur"><feGaussianBlur stdDeviation="14"/></filter>
+      <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#000" stop-opacity="0"/>
+        <stop offset="1" stop-color="#000" stop-opacity=".9"/>
+      </linearGradient>
+    </defs>
+    <g class="layer l1" id="L1"></g>
+    <g class="layer l2" id="L2"></g>
+    <g class="layer l3" id="L3"></g>
+    <rect x="0" y="720" width="1600" height="180" fill="url(#ground)"/>
+  </svg>
+  <div class="fog" id="fog1"></div>
+  <div class="fog" id="fog2"></div>
+
+  <svg id="slender" viewBox="0 0 120 420" aria-hidden="true">
+    <g fill="none" stroke-linecap="round">
+      <path d="M60 100 C 104 60, 122 130, 112 30" stroke="#050505" stroke-width="3"/>
+      <path d="M60 110 C 14 70, -4 140, 8 40" stroke="#050505" stroke-width="3"/>
+      <path d="M38 72 C 18 160, 24 250, 20 345" stroke="rgba(255,255,255,.22)" stroke-width="11"/>
+      <path d="M38 72 C 18 160, 24 250, 20 345" stroke="#050505" stroke-width="8"/>
+      <path d="M82 72 C 102 160, 96 250, 100 345" stroke="rgba(255,255,255,.22)" stroke-width="11"/>
+      <path d="M82 72 C 102 160, 96 250, 100 345" stroke="#050505" stroke-width="8"/>
+    </g>
+    <rect x="40" y="228" width="17" height="190" fill="#050505" stroke="rgba(255,255,255,.2)"/>
+    <rect x="63" y="228" width="17" height="190" fill="#050505" stroke="rgba(255,255,255,.2)"/>
+    <path d="M38 66 L82 66 L88 232 L32 232Z" fill="#050505" stroke="rgba(255,255,255,.2)" stroke-width="1.5"/>
+    <polygon points="54,66 66,66 60,150" fill="#dcdcd2"/>
+    <polygon points="58,80 62,80 63,138 60,150 57,138" fill="#3a0a0a"/>
+    <rect x="53" y="52" width="14" height="16" fill="#cfcfc4"/>
+    <ellipse cx="60" cy="34" rx="17" ry="22" fill="#dedfd4"/>
+  </svg>
+
+  <svg id="hut" viewBox="0 0 300 350" aria-hidden="true">
+    <g class="legs" fill="none" stroke="#050505" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+      <g class="leg legL"><path d="M115 185 L98 245 L126 288 L96 326"/><path d="M96 326 L74 338 M96 326 L94 345 M96 326 L118 340" stroke-width="6"/></g>
+      <g class="leg legR"><path d="M185 185 L202 245 L174 288 L204 326"/><path d="M204 326 L226 338 M204 326 L206 345 M204 326 L182 340" stroke-width="6"/></g>
+    </g>
+    <g class="cabin">
+      <polygon points="52,98 150,28 248,98" fill="#050505" stroke="rgba(255,255,255,.14)"/>
+      <rect x="72" y="96" width="156" height="98" fill="#0b0a08" stroke="rgba(255,255,255,.14)"/>
+      <rect class="win" x="118" y="120" width="30" height="30" />
+      <rect x="168" y="140" width="26" height="54" fill="#000"/>
+      <rect x="196" y="40" width="16" height="40" fill="#050505"/>
+    </g>
+  </svg>
+
+  <div id="water">
+    <div class="rays"></div>
+    <svg class="waves w1" viewBox="0 0 1600 200" preserveAspectRatio="none"><path id="wave1"/></svg>
+    <svg class="waves w2" viewBox="0 0 1600 200" preserveAspectRatio="none"><path id="wave2"/></svg>
+  </div>
+  <svg class="kraken kL" viewBox="0 0 200 800" preserveAspectRatio="none"><g class="sway">
+    <path d="M0 800 C 90 650, 10 520, 110 420 S 50 250, 150 150 S 120 50, 190 0" class="arm"/>
+    <path d="M0 800 C 90 650, 10 520, 110 420 S 50 250, 150 150 S 120 50, 190 0" class="suck"/></g></svg>
+  <svg class="kraken kR" viewBox="0 0 200 800" preserveAspectRatio="none"><g class="sway">
+    <path d="M0 800 C 90 650, 10 520, 110 420 S 50 250, 150 150 S 120 50, 190 0" class="arm"/>
+    <path d="M0 800 C 90 650, 10 520, 110 420 S 50 250, 150 150 S 120 50, 190 0" class="suck"/></g></svg>
+
+  <svg id="keye" viewBox="0 0 400 260" aria-hidden="true">
+    <defs>
+      <radialGradient id="eg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3b0"/><stop offset=".6" stop-color="#e8a317"/><stop offset="1" stop-color="#7a3d00"/></radialGradient>
+      <radialGradient id="ig" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf4d"/><stop offset=".7" stop-color="#b3560a"/><stop offset="1" stop-color="#3a1500"/></radialGradient>
+    </defs>
+    <g class="eyeball">
+      <path d="M10 130 Q200 -20 390 130 Q200 280 10 130Z" fill="url(#eg)" stroke="#1a0800" stroke-width="6"/>
+      <g class="iris"><circle cx="200" cy="130" r="74" fill="url(#ig)"/><ellipse cx="200" cy="130" rx="13" ry="64" fill="#000"/></g>
+      <path d="M10 130 Q200 -20 390 130" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="18"/>
+    </g>
+  </svg>
+
+  <canvas id="motes"></canvas>
+  <div id="dark"></div>
+</div>
+
+<div id="flash"></div>
+<div id="eyes"></div>
+<div class="grain"></div>
+<div id="bar"><i></i></div>
+
+<header class="top">
+  <span class="brand">THE DESCENT</span>
+  <button id="snd" type="button" aria-pressed="false">Sound: off</button>
+</header>
+<nav id="nav" aria-label="Chapters"><ul></ul></nav>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- ===== The story ===== -->
+<main>
+  <section class="scene hero" data-name="Threshold" id="s0" aria-labelledby="t0">
+    <div class="hero-in">
+      <p class="kicker">It's late. Someone is at the window.</p>
+      <h1 id="t0" class="glitch" data-text="Don't look back.">Don't look back.</h1>
+      <p class="lead">Nine things that shouldn't exist. One way out. Keep scrolling and the world will change around you.</p>
+      <p class="cue" aria-hidden="true">scroll<span>↓</span></p>
+    </div>
+  </section>
+
+  <section class="scene" data-name="Slenderman" id="s1" aria-labelledby="t1">
+    <div class="card reveal">
+      <p class="kicker">I · The treeline</p>
+      <h2 id="t1">Slenderman</h2>
+      <p>Very tall. A black suit, a pale blank where a face should be, and arms that are longer than they ought to be. He is never running. He is just a little nearer every time you stop to look.</p>
+      <p class="fact"><b>Born:</b> 2009, on a web forum photo-editing contest, by a user called Victor Surge. Within a few years, thousands of people swore they had seen him.</p>
+    </div>
+  </section>
+
+  <section class="scene" data-name="Bigfoot" id="s2" aria-labelledby="t2">
+    <div class="card reveal">
+      <p class="kicker">II · The fog</p>
+      <h2 id="t2">Bigfoot</h2>
+      <p>You smell it first: wet fur, then something rotten. Branches break a long way off, and then not so far. The footprints that lead past your tent are sixteen inches long.</p>
+      <p class="fact"><b>Born:</b> 1958, when a logger in northern California found giant prints around his bulldozers and a newspaper gave the maker a name.</p>
+    </div>
+  </section>
+
+  <section class="scene" data-name="Skinwalkers" id="s3" aria-labelledby="t3">
+    <div class="card reveal mimic">
+      <p class="kicker">III · The road</p>
+      <h2 id="t3" class="glitch" data-text="Skinwalkers">Skinwalkers</h2>
+      <p id="mimic-text"><span class="w" data-alt="help">Some</span> <span class="w" data-alt="me">stories</span> say <span class="w" data-alt="behind">they</span> can wear a <span class="w" data-alt="you">stranger's</span> face, or a <span class="w" data-alt="listen">familiar</span> voice. Your <span class="w" data-alt="mother">brother</span> calls from the dark at the end of the road. He sounds right. He just <span class="w" data-alt="never">doesn't</span> blink.</p>
+      <p class="fact"><b>Origin:</b> Diné (Navajo) tradition. Many Diné consider it taboo to speak of them at all, so treat this one with respect, and keep your voice down.</p>
+    </div>
+  </section>
+
+  <section class="scene" data-name="Baba Yaga" id="s4" aria-labelledby="t4">
+    <div class="card reveal">
+      <p class="kicker">IV · The swamp</p>
+      <h2 id="t4">Baba Yaga</h2>
+      <p>Something is walking through the reeds. It's a house, on two scaly chicken legs, with a fence of bones and a lit window. Knock politely. She flies in a mortar, and she is expecting a guest for dinner.</p>
+      <p class="fact"><b>Origin:</b> Slavic folklore. Sometimes she helps, sometimes she eats the travellers. Nobody knows which until the door opens.</p>
+    </div>
+  </section>
+
+  <section class="scene" data-name="Chupacabra" id="s5" aria-labelledby="t5">
+    <div class="card reveal">
+      <p class="kicker">V · The farm</p>
+      <h2 id="t5">Chupacabra</h2>
+      <p>In the morning the goats are dead, with two small holes in the neck and not a drop of blood anywhere. Out beyond the fence something with red eyes is watching the barn. <em>Look closer. There may be more than one.</em></p>
+      <p class="fact"><b>Born:</b> 1995, Puerto Rico. The name means "goat-sucker". Within a year it was being reported all across Latin America.</p>
+    </div>
+  </section>
+
+  <section class="scene" data-name="Nessie" id="s6" aria-labelledby="t6">
+    <div class="card reveal">
+      <p class="kicker">VI · The loch</p>
+      <h2 id="t6">The Loch Ness Monster</h2>
+      <p>The trees thin out and the ground turns to black water. A long neck rises, hangs there, and goes back under without a ripple. The loch is deeper than the sea off the coast. You can't see the bottom.</p>
+      <p class="fact"><b>Fun fact:</b> the most famous photo, from 1934, was admitted to be a hoax decades later. The sightings never stopped.</p>
+    </div>
+  </section>
+
+  <section class="scene" data-name="Kraken" id="s7" aria-labelledby="t7">
+    <div class="card reveal">
+      <p class="kicker">VII · The deep</p>
+      <h2 id="t7">The Kraken</h2>
+      <p>Down here there is no moon and no up. The water grows cold and something very large shifts in the dark below the boat. An arm as thick as a mast slides past, then another. They are coming from both sides.</p>
+      <p class="fact"><b>Origin:</b> Norse sailors told of an island that sank and took ships with it. It turned out the island had tentacles.</p>
+    </div>
+  </section>
+
+  <section class="scene" data-name="Frankenstein" id="s8" aria-labelledby="t8">
+    <div class="card reveal">
+      <p class="kicker">VIII · The laboratory</p>
+      <h2 id="t8">Frankenstein</h2>
+      <p>Lightning splits the sky over the castle and the cables start to hum. On the table, something stitched together from many people opens one yellow eye. Nobody asked it whether it wanted to wake up.</p>
+      <p class="fact"><b>Fun fact:</b> Frankenstein is the <i>doctor</i>, not the monster. Mary Shelley wrote it at eighteen, on a rainy summer by Lake Geneva in 1816.</p>
+    </div>
+  </section>
+
+  <section class="scene final" data-name="The Visitors" id="s9" aria-labelledby="t9">
+    <div class="card reveal">
+      <p class="kicker">IX · Here</p>
+      <h2 id="t9" class="glitch" data-text="The Visitors">The Visitors</h2>
+      <p>They look human. Almost. The smile stays on a beat too long, the eyes are slightly too wide, and when you ask what they are they say: <em>"No. I'm not a human."</em> Then they come in, because you've already let them in.</p>
+      <p class="fact"><b>Now:</b> you've been seen by something on the way down. File a report and we'll tell you who.</p>
+
+      <form id="report" class="report" autocomplete="off">
+        <h3>Sighting report</h3>
+        <label class="f">Your name
+          <input id="who" name="who" type="text" required maxlength="30" placeholder="Who are you?">
+        </label>
+        <label class="f">Where did it happen?
+          <select id="where" name="where" required>
+            <option value="">Choose a place…</option>
+            <option value="forest">The forest</option>
+            <option value="road">A dark road</option>
+            <option value="farm">A farm</option>
+            <option value="lake">By the water</option>
+            <option value="home">My own house</option>
+          </select>
+        </label>
+        <fieldset class="f">
+          <legend>What did you see?</legend>
+          <label><input type="radio" name="saw" value="slender" required> A tall figure with no face</label>
+          <label><input type="radio" name="saw" value="bigfoot"> Enormous footprints, something hairy</label>
+          <label><input type="radio" name="saw" value="skin"> Someone with a familiar voice. Wrong somehow</label>
+          <label><input type="radio" name="saw" value="baba"> A house that wasn't there yesterday</label>
+          <label><input type="radio" name="saw" value="chupa"> Red eyes in the dark</label>
+          <label><input type="radio" name="saw" value="water"> Something moving under the water</label>
+          <label><input type="radio" name="saw" value="frank"> A stitched-together body, and lightning</label>
+          <label><input type="radio" name="saw" value="visitor"> A person who looked almost human</label>
+        </fieldset>
+        <label class="f">How close was it? <output id="dist">5</output>/10
+          <input id="close" name="close" type="range" min="1" max="10" value="5">
+        </label>
+        <button type="submit" class="btn">Send report</button>
+        <div id="result" role="status" aria-live="polite" hidden></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<div id="egg" role="dialog" aria-modal="true" aria-label="Secret found" hidden>
+  <p>YOU FOUND US.</p>
+  <p class="sub">We found you first.</p>
+  <button type="button" id="eggClose">close your eyes</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

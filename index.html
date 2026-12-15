@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Descent — Entity Archive</title>
+<meta name="description" content="A classified archive of things that should not exist. Scroll down. Don't look back.">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/world.css">
+<link rel="stylesheet" href="css/crt.css">
+<link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body data-stage="threshold">
+<a class="skip" href="#report">Skip to the sighting report</a>
+
+<!-- Live image filters. SVG filters still work when the page is opened from a file,
+     unlike canvas pixel reads, so all runtime distortion lives here. -->
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="f-wonk" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence id="f-wonk-noise" type="fractalNoise" baseFrequency="0.012 0.035" numOctaves="2" seed="1" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="f-chroma" x="-5%" y="0" width="110%" height="100%">
+    <feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r"/>
+    <feOffset in="r" dx="-3" result="rs"/>
+    <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="gb"/>
+    <feOffset in="gb" dx="2" result="gbs"/>
+    <feBlend in="rs" in2="gbs" mode="screen"/>
+  </filter>
+  <filter id="f-nightvision">
+    <feColorMatrix type="matrix" values="0.10 0.35 0.08 0 0  0.30 0.95 0.20 0 0.02  0.08 0.30 0.08 0 0  0 0 0 1 0"/>
+  </filter>
+  <filter id="f-bloodmoon">
+    <feColorMatrix type="matrix" values="0.9 0.6 0.2 0 0.05  0.05 0.1 0.02 0 0  0.03 0.05 0.02 0 0  0 0 0 1 0"/>
+  </filter>
+</svg>
+
+<!-- ===== The world (scroll = camera). Each .set is one environment; each .plane sits at a depth.
+     data-img names a slot in assets/img/manifest.js: when a baked photo exists it is used,
+     otherwise the plane keeps its CSS fallback. ===== -->
+<div id="world" aria-hidden="true">
+  <div class="cam">
+    <div class="set" data-set="forest">
+      <div class="plane sky" style="--d:1200"></div>
+      <div class="plane moon" data-img="moon" style="--d:1100"></div>
+      <div class="plane" data-img="forest-far" style="--d:900"></div>
+      <div class="plane entity tallman fx-wonk" data-img="tallman" style="--d:650"></div>
+      <div class="plane entity bigfoot fx-wonk" data-img="bigfoot" style="--d:420"></div>
+      <div class="plane" data-img="forest-near" style="--d:140"></div>
+    </div>
+    <div class="set" data-set="road">
+      <div class="plane sky" style="--d:1200"></div>
+      <div class="plane" data-img="road" style="--d:700"></div>
+      <div class="plane entity fx-wonk" data-img="mimic" style="--d:380"></div>
+    </div>
+    <div class="set" data-set="swamp">
+      <div class="plane sky" style="--d:1200"></div>
+      <div class="plane" data-img="swamp" style="--d:760"></div>
+      <div class="plane entity fx-wonk" data-img="hut" style="--d:460"></div>
+    </div>
+    <div class="set" data-set="farm">
+      <div class="plane sky" style="--d:1200"></div>
+      <div class="plane" data-img="farm" style="--d:760"></div>
+      <div class="plane" data-img="fence" style="--d:180"></div>
+    </div>
+    <div class="set" data-set="abyss">
+      <div class="plane sky" style="--d:1200"></div>
+      <div class="plane" data-img="lake" style="--d:850"></div>
+      <div class="plane" data-img="abyss" style="--d:600"></div>
+      <div class="plane entity eye" data-img="kraken-eye" style="--d:400"></div>
+    </div>
+    <div class="set" data-set="lab">
+      <div class="plane sky" style="--d:1200"></div>
+      <div class="plane" data-img="lab" style="--d:700"></div>
+      <div class="plane entity fx-wonk" data-img="engraving" style="--d:320"></div>
+    </div>
+    <div class="set" data-set="house">
+      <div class="plane sky" style="--d:1200"></div>
+      <div class="plane" data-img="house" style="--d:700"></div>
+      <div class="plane entity fx-wonk" data-img="mannequin" style="--d:300"></div>
+    </div>
+    <div class="fog-layer" data-img="fog"></div>
+  </div>
+  <canvas id="atmos"></canvas>
+</div>
+
+<!-- ===== Overlays: flashlight, CRT, eyes ===== -->
+<div id="beam" aria-hidden="true"></div>
+<div id="eyes" aria-hidden="true"></div>
+<div class="crt" aria-hidden="true"><i class="scan"></i><i class="grain"></i><i class="vignette"></i></div>
+
+<!-- ===== HUD ===== -->
+<header class="hud" aria-label="Archive status">
+  <span class="hud-id">ARCHIVE TERMINAL 7</span>
+  <span class="hud-rec" aria-hidden="true">● REC</span>
+  <button id="snd" class="hud-btn" type="button" aria-pressed="false">SND OFF</button>
+</header>
+
+<aside id="depth" aria-label="Descent depth meter">
+  <p class="depth-readout"><span class="sr">Current depth:</span> <span id="depth-m">0000</span> M</p>
+  <nav aria-label="Stages">
+    <ol>
+      <li><a href="#threshold"><b>00</b><span>The Threshold</span></a></li>
+      <li><a href="#slender"><b>01</b><span>The Tall Man</span></a></li>
+      <li><a href="#bigfoot"><b>02</b><span>The Sasquatch</span></a></li>
+      <li><a href="#skinwalker"><b>03</b><span>The Mimics</span></a></li>
+      <li><a href="#babayaga"><b>04</b><span>The Witch of the Bog</span></a></li>
+      <li><a href="#chupacabra"><b>05</b><span>The Livestock Stalker</span></a></li>
+      <li><a href="#abyss"><b>06</b><span>The Abyssal Trench</span></a></li>
+      <li><a href="#reanimated"><b>07</b><span>The Reanimated</span></a></li>
+      <li><a href="#visitors"><b>08</b><span>The Visitors</span></a></li>
+    </ol>
+  </nav>
+</aside>
+
+<div id="survlog" role="log" aria-live="polite" aria-label="Surveillance log"></div>
+<div id="alerts" aria-live="assertive"></div>
+
+<!-- ===== Gate: unlocks audio (browsers block autoplay) and the motion sensor on iPhone ===== -->
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-sub">
+  <div class="gate-screen">
+    <pre id="boot" aria-hidden="true"></pre>
+    <h2 id="gate-title" class="gate-title">THE DESCENT</h2>
+    <p id="gate-sub" class="gate-sub">An archive of entities that should not exist. Headphones recommended. Lights off.</p>
+    <div class="gate-actions">
+      <button id="enter" class="btn" type="button">Initialize audio / Enter archive</button>
+      <button id="enter-quiet" class="btn btn-ghost" type="button">Enter without sound</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== The archive ===== -->
+<main id="archive">
+  <section class="stage hero" id="threshold" data-stage="0" aria-labelledby="h-threshold">
+    <div class="hero-in">
+      <p class="file">FILE 00 · DEPTH 0000 M · NIGHT SHIFT</p>
+      <h1 id="h-threshold" class="chroma" tabindex="-1">Don't look back.</h1>
+      <p class="lead">Eight entities. Every report in this archive was filed by someone who went further than you are about to. Scroll down slowly, and keep your light on.</p>
+      <p class="cue" aria-hidden="true">KEEP SCROLLING DOWN</p>
+    </div>
+  </section>
+
+  <section class="stage" id="slender" data-stage="1" aria-labelledby="h-slender">
+    <article class="dossier" data-entity="slender">
+      <p class="file">FILE 01 · DEPTH 0040 M · <span class="flag">CLASSIFIED</span></p>
+      <h2 id="h-slender"><span class="code">The Tall Man</span>Slenderman</h2>
+      <p>Very tall. A black suit, a pale blank where a face should be, and arms that are longer than they ought to be. He never runs. He is simply a little closer every time you stop to look.</p>
+      <dl class="meta">
+        <div><dt>First recorded</dt><dd>2009</dd></div>
+        <div><dt>Habitat</dt><dd>Treelines, the background of photos</dd></div>
+        <div><dt>Threat</dt><dd class="threat" data-level="4">IV / V</dd></div>
+      </dl>
+      <p class="note">Created for a photo-editing contest on a web forum by a user called Victor Surge. Within a few years, thousands of people swore they had seen him.</p>
+    </article>
+  </section>
+
+  <section class="stage" id="bigfoot" data-stage="2" aria-labelledby="h-bigfoot">
+    <article class="dossier" data-entity="bigfoot">
+      <p class="file">FILE 02 · DEPTH 0095 M · <span class="flag">BLOOD MOON</span></p>
+      <h2 id="h-bigfoot"><span class="code">The Sasquatch</span>Bigfoot</h2>
+      <p>You smell it first: wet fur, then something rotten. Branches break a long way off, and then not so far. The footprints circling your tent are sixteen inches long, and they are still filling with water.</p>
+      <dl class="meta">
+        <div><dt>First recorded</dt><dd>1958</dd></div>
+        <div><dt>Habitat</dt><dd>Pacific Northwest forests</dd></div>
+        <div><dt>Threat</dt><dd class="threat" data-level="2">II / V</dd></div>
+      </dl>
+      <p class="note">A logger in northern California found giant prints around his bulldozers. A local newspaper gave the maker a name, and the name stuck.</p>
+    </article>
+  </section>
+
+  <section class="stage" id="skinwalker" data-stage="3" aria-labelledby="h-skinwalker">
+    <article class="dossier mimic" data-entity="skinwalker">
+      <p class="file">FILE 03 · DEPTH 0170 M · <span class="flag">DO NOT READ ALOUD</span></p>
+      <h2 id="h-skinwalker" class="chroma"><span class="code">The Mimics</span>Skinwalkers</h2>
+      <p class="mimic-text"><span class="w" data-alt="{os}">Some</span> stories say <span class="w" data-alt="you">they</span> can wear a <span class="w" data-alt="{name}">stranger's</span> face, or a <span class="w" data-alt="familiar">friend's</span> voice. Your brother calls from the dark at the end of the road at <span class="w" data-alt="{time}">midnight</span>. He sounds right. He knows your <span class="w" data-alt="{screen}">name</span>. He just <span class="w" data-alt="never">doesn't</span> blink.</p>
+      <dl class="meta">
+        <div><dt>Origin</dt><dd>Diné (Navajo) tradition</dd></div>
+        <div><dt>Habitat</dt><dd>Empty roads at night</dd></div>
+        <div><dt>Threat</dt><dd class="threat" data-level="5">V / V</dd></div>
+      </dl>
+      <p class="note">Many Diné consider it taboo to speak of them at all. This file is kept short out of respect. Keep your voice down.</p>
+    </article>
+  </section>
+
+  <section class="stage" id="babayaga" data-stage="4" aria-labelledby="h-babayaga">
+    <article class="dossier" data-entity="babayaga">
+      <p class="file">FILE 04 · DEPTH 0260 M · <span class="flag">ROTTING GROUND</span></p>
+      <h2 id="h-babayaga"><span class="code">The Witch of the Bog</span>Baba Yaga</h2>
+      <p>Something is walking through the reeds. It's a house, on two scaly chicken legs, with a fence of bones and one lit window. Knock politely. She flies in a mortar, and she is expecting someone for dinner.</p>
+      <dl class="meta">
+        <div><dt>Origin</dt><dd>Slavic folklore</dd></div>
+        <div><dt>Habitat</dt><dd>Deep forest, swamps</dd></div>
+        <div><dt>Threat</dt><dd class="threat" data-level="3">III / V</dd></div>
+      </dl>
+      <p class="note">Sometimes she helps travellers. Sometimes she eats them. Nobody knows which it will be until the door opens.</p>
+    </article>
+  </section>
+
+  <section class="stage" id="chupacabra" data-stage="5" aria-labelledby="h-chupacabra">
+    <article class="dossier" data-entity="chupacabra">
+      <p class="file">FILE 05 · DEPTH 0410 M · <span class="flag">LIVESTOCK LOSSES</span></p>
+      <h2 id="h-chupacabra"><span class="code">The Livestock Stalker</span>Chupacabra</h2>
+      <p>In the morning the goats are dead: two small holes in the neck and not a drop of blood anywhere. Out past the fence, something with red eyes is watching the barn. <em>Sweep your light. There is more than one.</em></p>
+      <dl class="meta">
+        <div><dt>First recorded</dt><dd>1995, Puerto Rico</dd></div>
+        <div><dt>Name means</dt><dd>"Goat-sucker"</dd></div>
+        <div><dt>Threat</dt><dd class="threat" data-level="3">III / V</dd></div>
+      </dl>
+      <button class="btn btn-ghost" type="button" data-action="sweep" hidden>Run anomaly sweep</button>
+    </article>
+  </section>
+
+  <section class="stage" id="abyss" data-stage="6" aria-labelledby="h-abyss">
+    <article class="dossier" data-entity="kraken">
+      <p class="file">FILE 06 · DEPTH 1800 M · <span class="flag">PRESSURE WARNING</span></p>
+      <h2 id="h-abyss"><span class="code">The Abyssal Trench</span>Nessie &amp; the Kraken</h2>
+      <p>The ground turns to black lake water. A long neck rises, hangs there, and goes back under without a ripple. Then the lake has no bottom, and the lake is the sea, and something the size of an island turns over far below you. An eye opens. It has been watching the whole way down.</p>
+      <dl class="meta">
+        <div><dt>Loch Ness</dt><dd>Famous photo, 1934 (a hoax)</dd></div>
+        <div><dt>Kraken</dt><dd>Norse sailors' legend</dd></div>
+        <div><dt>Threat</dt><dd class="threat" data-level="5">V / V</dd></div>
+      </dl>
+      <p class="note">Norse sailors told of an island that sank and took ships with it. The island had tentacles.</p>
+    </article>
+  </section>
+
+  <section class="stage" id="reanimated" data-stage="7" aria-labelledby="h-reanimated">
+    <article class="dossier" data-entity="reanimated">
+      <p class="file">FILE 07 · DEPTH 2650 M · <span class="flag">HIGH VOLTAGE</span></p>
+      <h2 id="h-reanimated"><span class="code">The Reanimated</span>Frankenstein</h2>
+      <p>Cold stone, a hum in the cables, and rain hammering a window you can't see. Lightning shows the table for an instant: something stitched together from many people, opening one yellow eye. Nobody asked it whether it wanted to wake up.</p>
+      <dl class="meta">
+        <div><dt>Written</dt><dd>1816–1818, Mary Shelley</dd></div>
+        <div><dt>Author's age</dt><dd>18</dd></div>
+        <div><dt>Threat</dt><dd class="threat" data-level="2">II / V</dd></div>
+      </dl>
+      <p class="note">Frankenstein is the doctor, not the monster. The creature never gets a name.</p>
+    </article>
+  </section>
+
+  <section class="stage final" id="visitors" data-stage="8" aria-labelledby="h-visitors">
+    <article class="dossier" data-entity="visitor">
+      <p class="file">FILE 08 · DEPTH ???? M · <span class="flag">CONTAINMENT BREACH</span></p>
+      <h2 id="h-visitors" class="chroma"><span class="code">The Visitors</span>They look human</h2>
+      <p class="warning" role="note">SOMETHING IS WRONG. ARE YOU SURE YOU'RE ALONE?</p>
+      <p>Almost human. The smile stays on a beat too long, the eyes are slightly too wide, and when you ask what they are they answer: <em>"No. I'm not a human."</em> Then they come in, because you already let them in.</p>
+
+      <form id="report" class="terminal" aria-labelledby="report-title" autocomplete="off">
+        <h3 id="report-title">Report a sighting / containment breach</h3>
+        <p class="terminal-hint">All fields required. Reports stay on this terminal.</p>
+
+        <div class="field">
+          <label for="f-name">Witness name</label>
+          <input id="f-name" name="name" type="text" required minlength="2" maxlength="30" aria-describedby="e-name">
+          <p class="err" id="e-name"></p>
+        </div>
+
+        <div class="field">
+          <label for="f-entity">Entity type</label>
+          <select id="f-entity" name="entity" required aria-describedby="n-entity e-entity">
+            <option value="">— select —</option>
+            <option value="slender">The Tall Man (Slenderman)</option>
+            <option value="bigfoot">The Sasquatch (Bigfoot)</option>
+            <option value="skinwalker">A Mimic (Skinwalker)</option>
+            <option value="babayaga">The Witch of the Bog (Baba Yaga)</option>
+            <option value="chupacabra">The Livestock Stalker (Chupacabra)</option>
+            <option value="nessie">Something in the lake (Nessie)</option>
+            <option value="kraken">Something in the sea (Kraken)</option>
+            <option value="reanimated">The Reanimated (Frankenstein)</option>
+            <option value="visitor">A Visitor</option>
+            <option value="unknown">I don't know what it was</option>
+          </select>
+          <p class="note-line" id="n-entity" aria-live="polite"></p>
+          <p class="err" id="e-entity"></p>
+        </div>
+
+        <div class="field">
+          <label for="f-loc">Coordinates / location</label>
+          <input id="f-loc" name="loc" type="text" required minlength="3" maxlength="60" placeholder="40.4168, -3.7038 — or 'my basement'" aria-describedby="e-loc">
+          <p class="err" id="e-loc"></p>
+        </div>
+
+        <fieldset class="field threat-picker" aria-describedby="e-threat">
+          <legend>Threat level</legend>
+          <label><input type="radio" name="threat" value="1" required> <b>I</b> Observed</label>
+          <label><input type="radio" name="threat" value="2"> <b>II</b> Followed</label>
+          <label><input type="radio" name="threat" value="3"> <b>III</b> Approached</label>
+          <label><input type="radio" name="threat" value="4"> <b>IV</b> Contact</label>
+          <label><input type="radio" name="threat" value="5"> <b>V</b> Breach</label>
+          <p class="err" id="e-threat"></p>
+        </fieldset>
+
+        <button class="btn" type="submit">Transmit report</button>
+        <div id="transmit" class="transmit" role="status" aria-live="polite" hidden></div>
+      </form>
+
+      <p class="wipe-line"><button id="wipe" class="link-btn" type="button">Wipe terminal memory</button></p>
+    </article>
+  </section>
+</main>
+
+<!-- Phase 2: Flashlight Sweep mini-game -->
+<div id="sweep" role="dialog" aria-modal="true" aria-label="Anomaly sweep" hidden></div>
+
+<!-- Phase 2: easter egg -->
+<div id="egg" role="dialog" aria-modal="true" aria-label="Secret found" hidden>
+  <p>YOU FOUND US.</p>
+  <p class="sub">We found you first.</p>
+  <button type="button" id="egg-close" class="btn btn-ghost">Close your eyes</button>
+</div>
+
+<!-- Classic scripts on purpose: ES modules are blocked when index.html is opened straight from a folder. -->
+<script src="js/vendor/gsap.min.js"></script>
+<script src="js/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/img/manifest.js"></script>
+<script src="js/core.js"></script>
+<script src="js/memory.js"></script>
+<script src="js/arg.js"></script>
+<script src="js/gate.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/flashlight.js"></script>
+<script src="js/atmos.js"></script>
+<script src="js/media.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/minigame.js"></script>
+<script src="js/form.js"></script>
+<script>DESCENT.start();</script>
+</body>
+</html>
